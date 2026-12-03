@@ -156,8 +156,27 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;font-size:.9rem;colo
       } catch (e) {}
     }
 
-    // 1) Zapisz samo wejście na stronę
-    wyslij("wejscie");
+    // 1) Zapisz samo wejście na stronę. Rodzaje wejścia:
+    //    wejscie         - zwykłe wejście
+    //    wejscie_z_404   - przekierowanie ze strony błędu 404 (adres kończy się #z404)
+    //    powrot_z_listy  - powrót ze strony stock.html (przyciski "Wróć na stronę główną")
+    var wejscie = "wejscie";
+    if (location.hash === "#z404") {
+      wejscie = "wejscie_z_404";
+      // Usuń #z404 z paska adresu, żeby nie zostawał widoczny
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    } else {
+      try {
+        if (document.referrer) {
+          var poprzednia = new URL(document.referrer);
+          // Ta sama domena i ścieżka stock lub stock.html
+          if (poprzednia.hostname === location.hostname && /\/stock(\.html)?\/?$/.test(poprzednia.pathname)) {
+            wejscie = "powrot_z_listy";
+          }
+        }
+      } catch (e) {}
+    }
+    wyslij(wejscie);
 
     // 2) Zapisz kliknięcia w wybrane linki i przyciski
     document.addEventListener("click", function (ev) {
